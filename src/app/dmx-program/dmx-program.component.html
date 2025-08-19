@@ -1,0 +1,85 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>
+      DMX Program • {{ lightType | titlecase }} {{ lightIndex }}
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="saveProgram()">Save</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <!-- duration control -->
+  <ion-item>
+    <ion-label position="floating">Timeline Duration (s)</ion-label>
+    <ion-input type="number" [(ngModel)]="program.duration" (ionChange)="saveProgram()"></ion-input>
+  </ion-item>
+
+  <!-- time ruler -->
+  <div class="ruler">
+      <div *ngFor="let tick of program.duration | durationTicks" class="tick">
+        <span>{{ tick }}s</span>
+      </div>
+    </div>
+  <!-- timeline -->
+  <div #timelineEl class="timeline">
+    <div *ngFor="let e of program.effects"
+         class="effect"
+         cdkDrag
+         (cdkDragMoved)="onDragMoved($event, e)"
+         [style.left.px]="secToPx(e.startTime)"
+         [style.width.px]="secToPx(e.duration)"
+         [style.background]="e.color || '#3b82f6'">
+      <div class="handle left" (mousedown)="startResize(e,'left',$event)"></div>
+      <div class="label">{{ e.type }} ({{ e.value }})</div>
+      <div class="handle right" (mousedown)="startResize(e,'right',$event)"></div>
+      <button class="delete" (click)="removeEffect(e.id)">×</button>
+    </div>
+  </div>
+
+  <!-- add effect -->
+  <form [formGroup]="effectForm" (ngSubmit)="addEffect()">
+    <ion-item>
+      <ion-label>Type</ion-label>
+      <ion-select formControlName="type">
+        <ion-select-option value="value">Static Value</ion-select-option>
+        <ion-select-option value="fade">Fade</ion-select-option>
+        <ion-select-option value="color">Color</ion-select-option>
+      </ion-select>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="floating">Start (s)</ion-label>
+      <ion-input type="number" formControlName="startTime"></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="floating">Duration (s)</ion-label>
+      <ion-input type="number" step="0.1" formControlName="duration"></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-label position="floating">Value (0–255)</ion-label>
+      <ion-input type="number" formControlName="value"></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-label>Color</ion-label>
+      <input type="color" formControlName="color" style="width:100%;height:36px;border:none;background:transparent;">
+    </ion-item>
+
+    <ion-button expand="block" type="submit" [disabled]="effectForm.invalid">Add Effect</ion-button>
+  </form>
+
+  <!-- effect list -->
+  <ion-list *ngIf="program.effects.length">
+    <ion-item *ngFor="let e of program.effects">
+      <ion-label>
+        <h3>{{ e.type | titlecase }} • Value {{ e.value }}</h3>
+        <p>{{ e.startTime | number:'1.0-2' }}s → {{ (e.startTime + e.duration) | number:'1.0-2' }}s</p>
+      </ion-label>
+    </ion-item>
+  </ion-list>
+</ion-content>

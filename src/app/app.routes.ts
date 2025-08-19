@@ -1,13 +1,11 @@
 import { Routes } from '@angular/router';
+import { AddScenesComponent } from './add-scenes/add-scenes.component';
+import { SceneDetailsComponent } from './scene-details/scene-details.component';
+import { DmxProgramComponent } from './dmx-program/dmx-program.component';
 
 export const routes: Routes = [
-  {
-    path: 'home',
-    loadComponent: () => import('./home/home.page').then((m) => m.HomePage),
-  },
-  {
-    path: '',
-    redirectTo: 'home',
-    pathMatch: 'full',
-  },
+  { path: '', component: AddScenesComponent },
+  { path: 'scene-details/:id', component: SceneDetailsComponent },
+  { path: 'dmx-program/:sceneId/:lightType/:index', component: DmxProgramComponent },
+  { path: '**', redirectTo: '' }
 ];

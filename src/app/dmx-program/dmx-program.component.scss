@@ -1,0 +1,66 @@
+.ruler {
+  display: flex;
+  height: 24px;
+  margin: 8px 0 4px;
+  border-left: 1px solid var(--ion-color-medium);
+}
+.ruler .tick {
+  width: 60px; /* purely visual; ruler is indicative */
+  border-right: 1px dashed var(--ion-color-medium);
+  position: relative;
+}
+.ruler .tick span {
+  position: absolute;
+  top: -4px;
+  left: 2px;
+  font-size: 10px;
+  color: var(--ion-color-medium);
+}
+
+.timeline {
+  position: relative;
+  height: 84px;
+  border: 1px solid var(--ion-color-step-200);
+  background: var(--ion-color-step-50);
+  border-radius: 8px;
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.effect {
+  position: absolute;
+  top: 12px;
+  height: 60px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  user-select: none;
+  box-shadow: 0 2px 6px rgba(0,0,0,.15);
+}
+.effect .label {
+  padding: 0 10px;
+  color: white;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.effect .handle {
+  width: 8px;
+  cursor: ew-resize;
+  height: 100%;
+  opacity: .7;
+}
+.effect .handle.left { border-right: 2px solid rgba(255,255,255,.7); }
+.effect .handle.right { border-left: 2px solid rgba(255,255,255,.7); }
+
+.effect .delete {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  border: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  line-height: 18px;
+  font-size: 16px;
+  cursor: pointer;
+}

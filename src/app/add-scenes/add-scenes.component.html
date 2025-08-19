@@ -1,0 +1,24 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Scenes</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-button expand="block" (click)="openAddScene($event)">
+    Add Scene
+  </ion-button>
+
+  <ion-list *ngIf="scenes.length">
+    <ion-item
+      button
+      *ngFor="let scene of scenes; let i = index"
+      [routerLink]="['/scene-details', i]"
+    >
+      <ion-label>
+        <h2>{{ scene.name }}</h2>
+        <p>Godox: {{ scene.godox }} | Moving: {{ scene.moving }} | DJ: {{ scene.dj }}</p>
+      </ion-label>
+    </ion-item>
+  </ion-list>
+</ion-content>
