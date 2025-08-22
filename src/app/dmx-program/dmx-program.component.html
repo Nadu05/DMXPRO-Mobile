@@ -4,46 +4,96 @@
       DMX Program • {{ lightType | titlecase }} {{ lightIndex }}
     </ion-title>
     <ion-buttons slot="end">
-      <ion-button (click)="saveProgram()">Save</ion-button>
+      <ion-button (click)="onClickSave()">Save</ion-button>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
 
-  <!-- duration control -->
-  <ion-item>
-    <ion-label position="floating">Timeline Duration (s)</ion-label>
-    <ion-input type="number" [(ngModel)]="program.duration" (ionChange)="saveProgram()"></ion-input>
-  </ion-item>
+  <!-- Controls -->
+  <div class="controls">
+    <ion-item class="control">
+      <ion-label position="floating">Timeline Duration (s)</ion-label>
+      <ion-input
+        type="number"
+        [(ngModel)]="program.duration"
+        (ionBlur)="saveProgram()"
+      ></ion-input>
+    </ion-item>
 
-  <!-- time ruler -->
-  <div class="ruler">
-      <div *ngFor="let tick of program.duration | durationTicks" class="tick">
-        <span>{{ tick }}s</span>
+    <ion-item class="control">
+      <ion-label>Zoom</ion-label>
+      <ion-range
+        [min]="minPxPerSecond" [max]="maxPxPerSecond" step="5"
+        [(ngModel)]="pxPerSecond"
+        (ionChange)="onZoomChanged()"
+        snaps="true" ticks="true">
+      </ion-range>
+      <ion-note slot="end">{{ pxPerSecond }} px/s</ion-note>
+    </ion-item>
+
+    <ion-item class="control">
+      <ion-label>Snap</ion-label>
+      <ion-select [(ngModel)]="snapStep" (ionChange)="onSnapChanged()" interface="popover">
+        <ion-select-option [value]="0.05">0.05s</ion-select-option>
+        <ion-select-option [value]="0.1">0.1s</ion-select-option>
+        <ion-select-option [value]="0.25">0.25s</ion-select-option>
+        <ion-select-option [value]="0.5">0.5s</ion-select-option>
+        <ion-select-option [value]="1">1s</ion-select-option>
+      </ion-select>
+    </ion-item>
+  </div>
+
+  <!-- Ruler -->
+  <div class="ruler-scroll">
+    <div
+      class="ruler"
+      [style.width.px]="trackWidth"
+    >
+      <div
+        *ngFor="let _ of (program.duration | durationTicks:tickStep); let i = index"
+        class="tick"
+        [style.left.px]="secToPx(i*tickStep)"
+      >
+        <span>{{ i*tickStep }}s</span>
       </div>
-    </div>
-  <!-- timeline -->
-  <div #timelineEl class="timeline">
-    <div *ngFor="let e of program.effects"
-         class="effect"
-         cdkDrag
-         (cdkDragMoved)="onDragMoved($event, e)"
-         [style.left.px]="secToPx(e.startTime)"
-         [style.width.px]="secToPx(e.duration)"
-         [style.background]="e.color || '#3b82f6'">
-      <div class="handle left" (mousedown)="startResize(e,'left',$event)"></div>
-      <div class="label">{{ e.type }} ({{ e.value }})</div>
-      <div class="handle right" (mousedown)="startResize(e,'right',$event)"></div>
-      <button class="delete" (click)="removeEffect(e.id)">×</button>
     </div>
   </div>
 
-  <!-- add effect -->
-  <form [formGroup]="effectForm" (ngSubmit)="addEffect()">
+  <!-- Timeline -->
+  <div class="timeline-scroll">
+    <div
+      #timelineEl
+      class="track-canvas"
+      [style.width.px]="trackWidth"
+      [style.--grid-step.px]="tickStep * pxPerSecond"
+    >
+      <div
+        *ngFor="let e of program.effects"
+        class="effect"
+        cdkDrag
+        [cdkDragBoundary]="'.track-canvas'"
+        (cdkDragMoved)="onDragMoved($event, e)"
+        (cdkDragEnded)="onDragEnded($event)"
+        [style.left.px]="secToPx(e.startTime)"
+        [style.width.px]="secToPx(e.duration)"
+        [style.background]="e.color || '#3b82f6'"
+        [title]="'Start '+e.startTime+'s • Dur '+e.duration+'s • Val '+e.value"
+      >
+        <div class="handle left" (mousedown)="startResize(e, 'left', $event)"></div>
+        <div class="label">{{ e.type }} ({{ e.value }})</div>
+        <div class="handle right" (mousedown)="startResize(e, 'right', $event)"></div>
+        <button class="delete" (click)="removeEffect(e.id)">×</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add effect (no submit) -->
+  <form [formGroup]="effectForm" (keydown.enter)="$event.preventDefault()">
     <ion-item>
       <ion-label>Type</ion-label>
-      <ion-select formControlName="type">
+      <ion-select formControlName="type" interface="popover">
         <ion-select-option value="value">Static Value</ion-select-option>
         <ion-select-option value="fade">Fade</ion-select-option>
         <ion-select-option value="color">Color</ion-select-option>
@@ -65,15 +115,48 @@
       <ion-input type="number" formControlName="value"></ion-input>
     </ion-item>
 
-    <ion-item>
+    <!--<ion-item>
       <ion-label>Color</ion-label>
-      <input type="color" formControlName="color" style="width:100%;height:36px;border:none;background:transparent;">
-    </ion-item>
+      <input type="color" formControlName="color" class="color-input" />
+    </ion-item> -->
+<!-- Color row -->
+<div class="color-row">
+  <label>Color</label>
 
-    <ion-button expand="block" type="submit" [disabled]="effectForm.invalid">Add Effect</ion-button>
+  <!-- The bar that shows current color and opens the swatch grid -->
+  <div class="color-bar"
+       [style.background]="selectedColor"
+       (click)="openColorPicker($event)"
+       title="Tap to change">
+  </div>
+</div>
+
+<!-- Popover with color boxes -->
+<ion-popover
+  [isOpen]="isColorPopoverOpen"
+  [event]="colorPopoverEvent"
+  (didDismiss)="isColorPopoverOpen = false"
+  side="bottom"
+  alignment="start">
+  <ng-template>
+    <div class="swatch-grid">
+      <button
+        *ngFor="let c of swatches"
+        class="swatch"
+        [style.background]="c"
+        [class.selected]="c === selectedColor"
+        (click)="pickColor(c)">
+      </button>
+    </div>
+  </ng-template>
+</ion-popover>
+
+    <ion-button expand="block" type="button" (click)="addEffect()" [disabled]="effectForm.invalid">
+      Add Effect
+    </ion-button>
   </form>
 
-  <!-- effect list -->
+  <!-- Optional list -->
   <ion-list *ngIf="program.effects.length">
     <ion-item *ngFor="let e of program.effects">
       <ion-label>

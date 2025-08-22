@@ -1,45 +1,70 @@
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.control { --inner-padding-end: 6px; }
+
+.ruler-scroll {
+  overflow-x: auto;
+  margin-bottom: 4px;
+}
 .ruler {
-  display: flex;
-  height: 24px;
-  margin: 8px 0 4px;
-  border-left: 1px solid var(--ion-color-medium);
-}
-.ruler .tick {
-  width: 60px; /* purely visual; ruler is indicative */
-  border-right: 1px dashed var(--ion-color-medium);
   position: relative;
+  height: 24px;
+  background: var(--ion-color-step-50);
+  border: 1px solid var(--ion-color-step-200);
+  border-radius: 6px;
 }
-.ruler .tick span {
+.tick {
   position: absolute;
-  top: -4px;
-  left: 2px;
+  top: 0;
+  width: 1px;
+  height: 100%;
+  background: var(--ion-color-medium);
+}
+.tick span {
+  position: absolute;
+  top: 4px;
+  left: 4px;
   font-size: 10px;
   color: var(--ion-color-medium);
+  transform: translateX(-50%);
 }
 
-.timeline {
-  position: relative;
-  height: 84px;
+.timeline-scroll {
+  overflow-x: auto;
   border: 1px solid var(--ion-color-step-200);
-  background: var(--ion-color-step-50);
   border-radius: 8px;
   margin-bottom: 16px;
-  overflow: hidden;
+}
+.track-canvas {
+  position: relative;
+  height: 96px;
+  /* grid (QLC+-like): vertical lines every --grid-step */
+  --grid-step: 60px;
+  --grid-color: rgba(0,0,0,0.12);
+  background-image:
+    repeating-linear-gradient(to right,
+      var(--grid-color) 0, var(--grid-color) 1px,
+      transparent 1px, transparent var(--grid-step));
+  background-color: var(--ion-color-step-50);
 }
 
 .effect {
   position: absolute;
-  top: 12px;
+  top: 18px;
   height: 60px;
   border-radius: 8px;
   display: flex;
   align-items: center;
   user-select: none;
-  box-shadow: 0 2px 6px rgba(0,0,0,.15);
+  box-shadow: 0 2px 6px rgba(0,0,0,.16);
 }
 .effect .label {
   padding: 0 10px;
-  color: white;
+  color: #fff;
   font-size: 12px;
   white-space: nowrap;
 }
@@ -47,10 +72,10 @@
   width: 8px;
   cursor: ew-resize;
   height: 100%;
-  opacity: .7;
+  opacity: .85;
 }
-.effect .handle.left { border-right: 2px solid rgba(255,255,255,.7); }
-.effect .handle.right { border-left: 2px solid rgba(255,255,255,.7); }
+.effect .handle.left  { border-right: 2px solid rgba(255,255,255,.9); }
+.effect .handle.right { border-left:  2px solid rgba(255,255,255,.9); }
 
 .effect .delete {
   position: absolute;
@@ -63,4 +88,49 @@
   line-height: 18px;
   font-size: 16px;
   cursor: pointer;
+  background: #fff;
+  color: #222;
+  box-shadow: 0 2px 6px rgba(0,0,0,.2);
+}
+
+.color-input {
+  width: 100%;
+  height: 36px;
+  border: none;
+  background: transparent;
+}
+.color-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+}
+
+.color-bar {
+  flex: 1;
+  height: 22px;
+  border-radius: 6px;
+  border: 1px solid rgba(255,255,255,.2);
+  cursor: pointer;
+}
+
+.swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 28px); /* change 8 to 6/10 if you want */
+  gap: 8px;
+  padding: 12px;
+  background: #1f1f1f;
+  border-radius: 10px;
+}
+
+.swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid rgba(255,255,255,.25);
+  cursor: pointer;
+}
+
+.swatch.selected {
+  outline: 2px solid var(--ion-color-primary);
 }
