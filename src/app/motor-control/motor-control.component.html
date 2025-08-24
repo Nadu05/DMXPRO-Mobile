@@ -1,0 +1,27 @@
+<!-- motor-control.component.html -->
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Motor Control</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="grid">
+    <div *ngFor="let motor of [0, 1, 2]; let i = index" class="motor">
+      <h2>Motor {{ ['pan', 'tilt', 'height'][i] }}</h2>
+      <div class="buttons">
+        <!-- Forward Button with pointer events (cleaner approach) -->
+        <ion-button color="success" expand="block" (pointerdown)="onPointerDown(motor, 'forward')"
+          (pointerup)="onPointerUp(motor, 'forward')" (pointerleave)="onPointerUp(motor, 'forward')">
+          Forward
+        </ion-button>
+
+        <!-- Backward Button -->
+        <ion-button color="danger" expand="block" (pointerdown)="onPointerDown(motor, 'backward')"
+          (pointerup)="onPointerUp(motor, 'backward')" (pointerleave)="onPointerUp(motor, 'backward')">
+          Backward
+        </ion-button>
+      </div>
+    </div>
+  </div>
+</ion-content>

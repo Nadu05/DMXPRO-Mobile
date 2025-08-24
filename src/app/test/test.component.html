@@ -1,0 +1,107 @@
+<!-- motor-control.component.html -->
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Motor Control Center</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  
+  <!-- Emergency Stop Section -->
+  <div class="emergency-section">
+    <ion-button 
+      color="danger" 
+      fill="solid" 
+      size="large"
+      expand="block"
+      (click)="emergencyStopAll()">
+      <ion-icon name="stop-outline" slot="start"></ion-icon>
+      EMERGENCY STOP ALL
+    </ion-button>
+  </div>
+
+  <!-- Motors Grid -->
+  <div class="motors-grid">
+    <ion-card *ngFor="let motor of motors" [color]="getStatusColor(motor.status)" class="motor-card">
+      
+      <ion-card-header>
+        <ion-card-title>
+          <div class="motor-header">
+            <span>Motor {{ motor.id }}</span>
+            <div class="status-indicator">
+              <ion-spinner *ngIf="motor.isLoading" name="dots" color="light"></ion-spinner>
+              <ion-icon 
+                *ngIf="!motor.isLoading"
+                [name]="getStatusIcon(motor.status)" 
+                [color]="motor.status === 'error' ? 'light' : undefined">
+              </ion-icon>
+            </div>
+          </div>
+        </ion-card-title>
+      </ion-card-header>
+
+      <ion-card-content>
+        
+        <!-- Status Display -->
+        <div class="status-display">
+          <p class="status-text">Status: {{ motor.status | titlecase }}</p>
+        </div>
+
+        <!-- Control Buttons -->
+        <div class="control-buttons">
+          
+          <!-- Forward Button -->
+          <ion-button 
+            color="success" 
+            fill="solid"
+            expand="block"
+            [disabled]="motor.isLoading || motor.status === 'error'"
+            class="control-btn forward-btn"
+            (pointerdown)="onPointerDown($event, motor.id, 'forward')"
+            (pointerup)="onPointerUp($event, motor.id, 'forward')"
+            (pointerleave)="onPointerLeave($event, motor.id, 'forward')">
+            <ion-icon name="arrow-up-outline" slot="start"></ion-icon>
+            Forward
+          </ion-button>
+
+          <!-- Backward Button -->
+          <ion-button 
+            color="primary" 
+            fill="solid"
+            expand="block"
+            [disabled]="motor.isLoading || motor.status === 'error'"
+            class="control-btn backward-btn"
+            (pointerdown)="onPointerDown($event, motor.id, 'backward')"
+            (pointerup)="onPointerUp($event, motor.id, 'backward')"
+            (pointerleave)="onPointerLeave($event, motor.id, 'backward')">
+            <ion-icon name="arrow-down-outline" slot="start"></ion-icon>
+            Backward
+          </ion-button>
+
+          <!-- Individual Emergency Stop -->
+          <ion-button 
+            color="warning" 
+            fill="outline"
+            expand="block"
+            class="emergency-btn"
+            (click)="emergencyStop(motor.id)">
+            <ion-icon name="stop-outline" slot="start"></ion-icon>
+            Stop
+          </ion-button>
+          
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Toast for feedback -->
+  <ion-toast
+    [isOpen]="showToast"
+    [message]="toastMessage"
+    [duration]="3000"
+    [color]="toastColor"
+    position="bottom"
+    (didDismiss)="showToast = false">
+  </ion-toast>
+
+</ion-content>

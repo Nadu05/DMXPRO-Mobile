@@ -11,7 +11,11 @@ import { CommonModule } from '@angular/common';
 })
 export class ScenePopoverComponent {
   form: FormGroup;
-  constructor(private fb: FormBuilder, private popoverCtrl: PopoverController) {
+  
+  constructor(
+    private fb: FormBuilder, 
+    private popoverCtrl: PopoverController
+  ) {
     this.form = this.fb.group({
       name: ['', Validators.required],
       godox: [0, [Validators.required, Validators.min(0)]],
@@ -19,8 +23,23 @@ export class ScenePopoverComponent {
       moving: [0, [Validators.required, Validators.min(0)]],
     });
   }
+  
   close(action: 'cancel' | 'go') {
-    if (action === 'go' && this.form.valid) this.popoverCtrl.dismiss(this.form.value);
-    else this.popoverCtrl.dismiss();
+    if (action === 'go' && this.form.valid && this.validateForm()) {
+      this.popoverCtrl.dismiss(this.form.value);
+    } else {
+      this.popoverCtrl.dismiss();
+    }
+  }
+
+  validateForm(): boolean {
+    const values = this.form.value;
+    return values.godox > 0 || values.dj > 0 || values.moving > 0;
+  }
+
+  onSubmit() {
+    if (this.form.valid && this.validateForm()) {
+      this.close('go');
+    }
   }
 }

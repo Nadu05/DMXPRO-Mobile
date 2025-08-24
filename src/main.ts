@@ -7,6 +7,7 @@ import { provideAnimations } from '@angular/platform-browser/animations';
 import { routes } from './app/app.routes';
 import { AppComponent } from './app/app.component';
 import { FormsModule } from '@angular/forms';
+import { provideHttpClient } from '@angular/common/http';
 
 bootstrapApplication(AppComponent, {
   providers: [
@@ -16,5 +17,6 @@ bootstrapApplication(AppComponent, {
     importProvidersFrom(DragDropModule),
     importProvidersFrom(FormsModule),
     provideAnimations(),
+      provideHttpClient(),
   ],
 });

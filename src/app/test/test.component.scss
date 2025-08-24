@@ -1,0 +1,161 @@
+/* motor-control.component.scss */
+
+.emergency-section {
+  margin-bottom: 20px;
+  padding: 10px 0;
+  
+  ion-button {
+    --border-radius: 8px;
+    --box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    font-weight: bold;
+    height: 50px;
+  }
+}
+
+.motors-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  padding: 10px 0;
+}
+
+.motor-card {
+  --border-radius: 12px;
+  --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  margin: 0;
+  transition: all 0.3s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    --box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+  }
+
+  ion-card-header {
+    padding: 16px 16px 8px 16px;
+  }
+
+  ion-card-content {
+    padding: 8px 16px 16px 16px;
+  }
+}
+
+.motor-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  
+  .status-indicator {
+    display: flex;
+    align-items: center;
+    
+    ion-icon {
+      font-size: 24px;
+    }
+    
+    ion-spinner {
+      --color: currentColor;
+    }
+  }
+}
+
+.status-display {
+  margin-bottom: 16px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  
+  .status-text {
+    margin: 0;
+    font-weight: 500;
+    text-align: center;
+    color: inherit;
+  }
+}
+
+.control-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.control-btn {
+  --border-radius: 8px;
+  --box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  height: 44px;
+  font-weight: 500;
+  
+  &:not([disabled]):active {
+    transform: scale(0.95);
+    --box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  }
+}
+
+.forward-btn {
+  --background: linear-gradient(45deg, #2dd36f, #10dc60);
+  
+  &:hover:not([disabled]) {
+    --background: linear-gradient(45deg, #24b863, #0ec254);
+  }
+}
+
+.backward-btn {
+  --background: linear-gradient(45deg, #3880ff, #2260e6);
+  
+  &:hover:not([disabled]) {
+    --background: linear-gradient(45deg, #2968e6, #1a54d9);
+  }
+}
+
+.emergency-btn {
+  --border-color: #ffc409;
+  --color: #ffc409;
+  margin-top: 4px;
+  
+  &:hover:not([disabled]) {
+    --background: rgba(255, 196, 9, 0.1);
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .motors-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .motor-card {
+    margin: 0 -8px;
+  }
+}
+
+/* Dark Mode Support */
+@media (prefers-color-scheme: dark) {
+  .status-display {
+    background: rgba(255, 255, 255, 0.05);
+  }
+}
+
+/* Active states for better feedback */
+.control-btn {
+  transition: all 0.2s ease;
+  
+  &.button-activated {
+    --background: var(--background-activated, var(--background));
+    --color: var(--color-activated, var(--color));
+  }
+}
+
+/* Loading state */
+.motor-card[color="medium"] .status-display {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+/* Error state styling */
+.motor-card[color="danger"] {
+  .status-display {
+    background: rgba(255, 255, 255, 0.2);
+  }
+  
+  .control-btn[disabled] {
+    opacity: 0.4;
+  }
+}
