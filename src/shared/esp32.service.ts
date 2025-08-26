@@ -69,7 +69,7 @@ export interface ESP32Config {
 })
 export class ESP32Service {
   private readonly config: ESP32Config = {
-    baseUrl: 'http://192.168.4.1',
+    baseUrl: 'http://192.168.43.67',
     motorEndpoint: '/motor',
     dmxEndpoint: '/dmx',
     timeout: 5000, // 5 seconds

@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { SceneService } from './scene.service';
 import { WebSocketService } from './websocket.service';
+import { TestWebSocketService } from 'src/app/test/test.service';
 import { Scene, FixtureProgram, DmxEffect, LightType } from './scene.models';
 
 @Injectable({
@@ -16,22 +17,24 @@ export class DmxService {
 
   constructor(
     private sceneService: SceneService,
-    private webSocketService: WebSocketService
+    private webSocketService: WebSocketService,
+    private testsvc: TestWebSocketService
   ) {
+    this.testsvc.connect();
     this.setupWebSocketListeners();
   }
 
   private setupWebSocketListeners(): void {
     this.webSocketService.getStatus().subscribe(status => {
       console.log('WebSocket status:', status);
-      
+
       if (status.connected && this.isPlaying) {
         this.resumePlayback();
       }
     });
   }
 
-  configureEsp32(ip: string, port: number = 80): void {
+  configureEsp32(ip: string = "192.168.43.202", port: number = 81): void {
     this.webSocketService.configure({ ip, port });
   }
 
@@ -47,7 +50,7 @@ export class DmxService {
     return this.webSocketService.isConnected();
   }
 
- public async sendToEsp32(universe: number[]): Promise<void> {
+  public async sendToEsp32(universe: number[]): Promise<void> {
     if (!this.webSocketService.isConnected()) {
       console.warn('Not connected to ESP32');
       return;
@@ -56,7 +59,7 @@ export class DmxService {
     try {
       const dmxData = this.packDmxData(universe);
       const success = this.webSocketService.send(dmxData);
-      
+
       if (!success) {
         console.warn('Failed to send DMX data to ESP32');
       }
@@ -65,20 +68,20 @@ export class DmxService {
     }
   }
 
+  ////dmx pack data
   private packDmxData(universe: number[]): ArrayBuffer {
     const buffer = new ArrayBuffer(514);
     const view = new Uint8Array(buffer);
-    
     view[0] = 0;
-    
     for (let i = 0; i < 512; i++) {
       view[i + 1] = universe[i];
     }
-    
     view[513] = 255;
-    
     return buffer;
   }
+
+
+  ///dmx dmx universe
 
   generateDmxUniverse(sceneId: number, timePosition: number): number[] {
     const scene = this.sceneService.getScene(sceneId);
@@ -108,8 +111,8 @@ export class DmxService {
   }
 
   private getActiveEffects(effects: DmxEffect[], timePosition: number): DmxEffect[] {
-    return effects.filter(effect => 
-      timePosition >= effect.startTime && 
+    return effects.filter(effect =>
+      timePosition >= effect.startTime &&
       timePosition <= effect.startTime + effect.duration
     );
   }
@@ -132,8 +135,10 @@ export class DmxService {
 
   private applyGodoxEffect(effect: DmxEffect, baseAddress: number): void {
     this.dmxUniverse[baseAddress] = effect.value;
-    
+
     if (effect.type === 'color') {
+
+      //base add +1 this should be change to mode select
       this.dmxUniverse[baseAddress + 1] = this.colorToFunctionValue(effect.color);
       const rgb = this.hexToRgb(effect.color);
       if (rgb) {
@@ -146,7 +151,7 @@ export class DmxService {
 
   private applyDjEffect(effect: DmxEffect, baseAddress: number): void {
     this.dmxUniverse[baseAddress] = effect.value;
-    
+
     if (effect.type === 'color') {
       const rgb = this.hexToRgb(effect.color);
       if (rgb) {
@@ -161,7 +166,7 @@ export class DmxService {
   private applyMovingLightEffect(effect: DmxEffect, baseAddress: number): void {
     this.dmxUniverse[baseAddress] = effect.value;
     this.dmxUniverse[baseAddress + 1] = effect.value;
-    
+
     if (effect.type === 'color') {
       const rgb = this.hexToRgb(effect.color);
       if (rgb) {
@@ -170,7 +175,7 @@ export class DmxService {
         this.dmxUniverse[baseAddress + 4] = rgb.b;
       }
     }
-    
+
     this.dmxUniverse[baseAddress + 5] = 128;
     this.dmxUniverse[baseAddress + 6] = 128;
     this.dmxUniverse[baseAddress + 7] = 255;
@@ -201,8 +206,8 @@ export class DmxService {
 
   private getChannelsPerFixture(lightType: LightType): number {
     const channels: Record<LightType, number> = {
-      'godox': 8,
-      'dj': 16,
+      'godox': 6,
+      'dj': 6,
       'moving': 24
     };
     return channels[lightType];
@@ -242,9 +247,11 @@ export class DmxService {
 
     this.intervalId = setInterval(async () => {
       const universe = this.generateDmxUniverse(sceneId, time);
+      console.log('DMX Universe at time', time, ':', universe);
+      this.testsvc.send(universe);
       await this.sendToEsp32(universe);
       time += 1 / fps;
-      
+
       const scene = this.sceneService.getScene(sceneId);
       if (scene && time > this.getMaxDuration(scene)) {
         time = 0;
@@ -269,13 +276,13 @@ export class DmxService {
 
   private getMaxDuration(scene: Scene): number {
     let maxDuration = 0;
-    
+
     ['godox', 'dj', 'moving'].forEach(lightType => {
       scene.programs[lightType as LightType].forEach(program => {
         maxDuration = Math.max(maxDuration, program.duration);
       });
     });
-    
+
     return maxDuration;
   }
 

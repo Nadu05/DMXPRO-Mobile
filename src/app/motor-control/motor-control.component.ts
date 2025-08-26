@@ -12,7 +12,7 @@ import { IonButton, IonHeader, IonToolbar, IonTitle, IonContent } from "@ionic/a
   standalone: true
 })
 export class MotorControlComponent {
-  private apiUrl = 'http://192.168.4.1/motor'; // ESP32 API endpoint
+  private apiUrl = 'http://192.168.43.67/motor'; // ESP32 API endpoint
 
   constructor(private http: HttpClient) { }
 

@@ -36,8 +36,8 @@ export class WebSocketService {
 
   constructor() {
     this.config = {
-      ip: '192.168.1.100',
-      port: 80,
+      ip: '192.168.43.202',
+      port: 81,
       protocol: 'ws',
       reconnectInterval: 2000,
       maxReconnectAttempts: 10
@@ -67,7 +67,7 @@ export class WebSocketService {
       this.reconnectAttempts = 0;
 
       try {
-        const url = `${this.config.protocol}://${this.config.ip}:${this.config.port}/ws`;
+        const url = `${this.config.protocol}://${this.config.ip}:${this.config.port}`;
         this.ws = new WebSocket(url);
 
         this.ws.onopen = (event) => this.handleOpen(event);
@@ -177,8 +177,16 @@ export class WebSocketService {
   private handleMessage(event: MessageEvent): void {
     if (event.data instanceof ArrayBuffer) {
       this.messageSubject.next(event.data);
+    } else if (typeof event.data === 'string') {
+      try {
+        const parsed = JSON.parse(event.data);
+        this.messageSubject.next(parsed);
+      } catch {
+        console.warn('Non-JSON text message:', event.data);
+      }
     }
   }
+
 
   private attemptReconnect(): void {
     if (this.reconnectTimer || this.reconnectAttempts >= this.config.maxReconnectAttempts!) {
@@ -217,8 +225,11 @@ export class WebSocketService {
   }
 
   getConnectionUrl(): string {
-    return `${this.config.protocol}://${this.config.ip}:${this.config.port}/ws`;
+    const url = `${this.config.protocol}://${this.config.ip}:${this.config.port}`;
+    console.log('Connecting WebSocket to:', url);  // 👀 check this in browser console
+    return url;
   }
+
 
   ngOnDestroy(): void {
     this.disconnect();

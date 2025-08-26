@@ -30,7 +30,7 @@ export class DmxScenePlayerComponent implements OnInit, OnDestroy {
   fps = 30;
   loopEnabled = false;
   currentTime = 0;
-  
+
   showUniverseMonitor = false;
   showAllChannels = false;
   currentUniverse: number[] = new Array(512).fill(0);
@@ -43,7 +43,7 @@ export class DmxScenePlayerComponent implements OnInit, OnDestroy {
     private dmxService: DmxService,
     private toastCtrl: ToastController,
     private alertCtrl: AlertController
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.loadScenes();
@@ -65,10 +65,10 @@ export class DmxScenePlayerComponent implements OnInit, OnDestroy {
   }
 
   onSceneChanged() {
-    this.selectedScene = this.selectedSceneId 
+    this.selectedScene = this.selectedSceneId
       ? (this.sceneService.getScene(this.selectedSceneId) || null)
       : null;
-    
+
     if (this.isPlaying) {
       this.stopScene();
     }
@@ -82,22 +82,22 @@ export class DmxScenePlayerComponent implements OnInit, OnDestroy {
 
   getMaxSceneDuration(): number {
     if (!this.selectedScene) return 0;
-    
+
     let maxDuration = 0;
-    
+
     // Check all program types for maximum duration
     Object.values(this.selectedScene.programs).forEach(programs => {
       programs.forEach(program => {
         maxDuration = Math.max(maxDuration, program.duration);
       });
     });
-    
+
     return maxDuration;
   }
 
   async toggleConnection() {
     this.isConnecting = true;
-    
+
     try {
       if (this.isConnected) {
         this.dmxService.disconnectFromEsp32();
@@ -106,7 +106,7 @@ export class DmxScenePlayerComponent implements OnInit, OnDestroy {
       } else {
         const connected = await this.dmxService.connectToEsp32();
         this.isConnected = connected;
-        
+
         if (connected) {
           await this.showToast('Connected to ESP32', 'success');
         } else {
@@ -129,13 +129,13 @@ export class DmxScenePlayerComponent implements OnInit, OnDestroy {
           name: 'ip',
           type: 'text',
           placeholder: 'ESP32 IP Address',
-          value: '192.168.1.100' // Default value
+          value: '192.168.43.202' // Default value
         },
         {
           name: 'port',
           type: 'number',
           placeholder: 'Port',
-          value: 80
+          value: 81
         }
       ],
       buttons: [
@@ -159,7 +159,7 @@ export class DmxScenePlayerComponent implements OnInit, OnDestroy {
   }
 
   async playScene() {
-    if (!this.selectedScene || !this.isConnected) {
+    if (!this.selectedScene) {
       await this.showToast('Please select a scene and connect to ESP32', 'warning');
       return;
     }
@@ -173,14 +173,14 @@ export class DmxScenePlayerComponent implements OnInit, OnDestroy {
     try {
       this.isPlaying = true;
       this.isPaused = false;
-      
+
       if (this.currentTime >= maxDuration) {
         this.currentTime = 0;
       }
 
       await this.dmxService.startPlayback(this.selectedScene.id, this.fps);
       this.startPlaybackTimer();
-      
+
       await this.showToast(`Playing scene: ${this.selectedScene.name}`, 'success');
     } catch (error) {
       console.error('Playback error:', error);
@@ -203,10 +203,10 @@ export class DmxScenePlayerComponent implements OnInit, OnDestroy {
     this.isPlaying = false;
     this.isPaused = false;
     this.currentTime = 0;
-    
+
     this.dmxService.stopPlayback();
     this.playbackSubscription?.unsubscribe();
-    
+
     if (this.selectedScene) {
       this.showToast('Scene stopped', 'medium');
     }
@@ -214,13 +214,13 @@ export class DmxScenePlayerComponent implements OnInit, OnDestroy {
 
   private startPlaybackTimer() {
     this.playbackSubscription?.unsubscribe();
-    
+
     this.playbackSubscription = interval(1000 / this.fps).subscribe(() => {
       if (!this.isPlaying || !this.selectedScene) return;
-      
+
       this.currentTime += 1 / this.fps;
       const maxDuration = this.getMaxSceneDuration();
-      
+
       if (this.currentTime >= maxDuration) {
         if (this.loopEnabled) {
           this.currentTime = 0;
@@ -257,7 +257,7 @@ export class DmxScenePlayerComponent implements OnInit, OnDestroy {
 
   async testOutput() {
     if (!this.selectedScene) return;
-    
+
     try {
       const universe = this.dmxService.generateDmxUniverse(this.selectedScene.id, 0);
       await this.dmxService.sendToEsp32(universe);

@@ -2,7 +2,7 @@ export type LightType = 'godox' | 'dj' | 'moving';
 
 export interface DmxEffect {
   id: string;
-  type: 'value' | 'color';
+  type: 'fadeIn' | 'fadeOut' | 'color';
   startTime: number;
   duration: number;
   value: number;

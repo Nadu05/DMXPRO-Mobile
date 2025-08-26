@@ -1,214 +1,163 @@
 <ion-header>
-      <ion-toolbar>
-        <ion-title>DMX Scene Player</ion-title>
-        <ion-buttons slot="end">
-          <ion-button (click)="toggleConnectionSettings()">
-            <ion-icon 
-              [name]="isConnected ? 'wifi' : 'wifi-outline'" 
-              [color]="isConnected ? 'success' : 'medium'">
-            </ion-icon>
-          </ion-button>
-        </ion-buttons>
-      </ion-toolbar>
-    </ion-header>
+  <ion-toolbar>
+    <ion-title>DMX Scene Player</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="toggleConnectionSettings()">
+        <ion-icon [name]="isConnected ? 'wifi' : 'wifi-outline'" [color]="isConnected ? 'success' : 'medium'">
+        </ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
 
-    <ion-content class="ion-padding">
-      <!-- Connection Status -->
-      <ion-card>
-        <ion-card-header>
-          <ion-card-title>Connection Status</ion-card-title>
-        </ion-card-header>
-        <ion-card-content>
-          <div class="connection-status">
-            <ion-chip [color]="isConnected ? 'success' : 'danger'">
-              <ion-icon [name]="isConnected ? 'checkmark-circle' : 'close-circle'"></ion-icon>
-              <ion-label>{{ isConnected ? 'Connected' : 'Disconnected' }}</ion-label>
-            </ion-chip>
-            <ion-button 
-              fill="outline" 
-              size="small"
-              (click)="toggleConnection()"
-              [disabled]="isConnecting">
-              {{ isConnected ? 'Disconnect' : 'Connect' }}
-            </ion-button>
-          </div>
-        </ion-card-content>
-      </ion-card>
+<ion-content class="ion-padding">
+  <!-- Connection Status -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Connection Status</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="connection-status">
+        <ion-chip [color]="isConnected ? 'success' : 'danger'">
+          <ion-icon [name]="isConnected ? 'checkmark-circle' : 'close-circle'"></ion-icon>
+          <ion-label>{{ isConnected ? 'Connected' : 'Disconnected' }}</ion-label>
+        </ion-chip>
+        <ion-button fill="outline" size="small" (click)="toggleConnection()" [disabled]="isConnecting">
+          {{ isConnected ? 'Disconnect' : 'Connect' }}
+        </ion-button>
+      </div>
+    </ion-card-content>
+  </ion-card>
 
-      <!-- Scene Selection -->
-      <ion-card>
-        <ion-card-header>
-          <ion-card-title>Scene Selection</ion-card-title>
-        </ion-card-header>
-        <ion-card-content>
-          <ion-item>
-            <ion-select 
-              [(ngModel)]="selectedSceneId" 
-              placeholder="Select a scene"
-              (ionChange)="onSceneChanged()">
-              <ion-select-option 
-                *ngFor="let scene of scenes" 
-                [value]="scene.id">
-                {{ scene.name }}
-              </ion-select-option>
-            </ion-select>
-          </ion-item>
-          
-          <div *ngIf="selectedScene" class="scene-info">
-           <!-- <p><strong>Description:</strong> {{ selectedScene.description || 'No description' }}</p> -->
-            <p><strong>Fixtures:</strong> 
-              Godox: {{ selectedScene.programs.godox.length }}, 
-              DJ: {{ selectedScene.programs.dj.length }}, 
-              Moving: {{ selectedScene.programs.moving.length }}
-            </p>
-            <p><strong>Max Duration:</strong> {{ getMaxSceneDuration() | durationTicks }}</p>
-          </div>
-        </ion-card-content>
-      </ion-card>
+  <!-- Scene Selection -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Scene Selection</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-item>
+        <ion-select [(ngModel)]="selectedSceneId" placeholder="Select a scene" (ionChange)="onSceneChanged()">
+          <ion-select-option *ngFor="let scene of scenes" [value]="scene.id">
+            {{ scene.name }}
+          </ion-select-option>
+        </ion-select>
+      </ion-item>
 
-      <!-- Playback Controls -->
-      <ion-card>
-        <ion-card-header>
-          <ion-card-title>Playback Controls</ion-card-title>
-        </ion-card-header>
-        <ion-card-content>
-          <!-- Main Control Buttons -->
-          <div class="control-buttons">
-            <ion-button 
-              (click)="playScene()" 
-              [disabled]="!selectedScene || !isConnected || isPlaying"
-              color="success"
-              fill="solid">
-              <ion-icon name="play" slot="start"></ion-icon>
-              Play
-            </ion-button>
-            
-            <ion-button 
-              (click)="pauseScene()" 
-              [disabled]="!isPlaying"
-              color="warning"
-              fill="solid">
-              <ion-icon name="pause" slot="start"></ion-icon>
-              Pause
-            </ion-button>
-            
-            <ion-button 
-              (click)="stopScene()" 
-              [disabled]="!isPlaying && !isPaused"
-              color="danger"
-              fill="solid">
-              <ion-icon name="stop" slot="start"></ion-icon>
-              Stop
-            </ion-button>
-          </div>
+      <div *ngIf="selectedScene" class="scene-info">
+        <!-- <p><strong>Description:</strong> {{ selectedScene.description || 'No description' }}</p> -->
+        <p><strong>Fixtures:</strong>
+          Godox: {{ selectedScene.programs.godox.length }},
+          DJ: {{ selectedScene.programs.dj.length }},
+          Moving: {{ selectedScene.programs.moving.length }}
+        </p>
+        <p><strong>Max Duration:</strong> {{ getMaxSceneDuration() | durationTicks }}</p>
+      </div>
+    </ion-card-content>
+  </ion-card>
 
-          <!-- Playback Settings -->
-          <div class="playback-settings">
-            <ion-item>
-              <ion-label>FPS: {{ fps }}</ion-label>
-              <ion-range 
-                [(ngModel)]="fps"
-                min="10" 
-                max="60" 
-                step="5"
-                pin="true"
-                color="primary">
-              </ion-range>
-            </ion-item>
+  <!-- Playback Controls -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Playback Controls</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <!-- Main Control Buttons  implement the disable logic -->
+      <div class="control-buttons">
+        <ion-button (click)="playScene()" color="success" fill="solid">
+          <ion-icon name="play" slot="start"></ion-icon>
+          Play
+        </ion-button>
 
-            <ion-item>
-              <ion-checkbox [(ngModel)]="loopEnabled"></ion-checkbox>
-              <ion-label class="ion-margin-start">Loop Scene</ion-label>
-            </ion-item>
-          </div>
+        <ion-button (click)="pauseScene()" [disabled]="!isPlaying" color="warning" fill="solid">
+          <ion-icon name="pause" slot="start"></ion-icon>
+          Pause
+        </ion-button>
 
-          <!-- Progress Bar -->
-          <div *ngIf="selectedScene" class="progress-container">
-            <ion-label>Progress</ion-label>
-            <ion-progress-bar 
-              [value]="progressPercentage"
-              color="primary">
-            </ion-progress-bar>
-            <div class="time-display">
-              <span>{{ currentTime | durationTicks }}</span>
-              <span>{{ getMaxSceneDuration() | durationTicks }}</span>
-            </div>
-          </div>
-        </ion-card-content>
-      </ion-card>
+        <ion-button (click)="stopScene()" [disabled]="!isPlaying && !isPaused" color="danger" fill="solid">
+          <ion-icon name="stop" slot="start"></ion-icon>
+          Stop
+        </ion-button>
+      </div>
 
-      <!-- Quick Actions -->
-      <ion-card>
-        <ion-card-header>
-          <ion-card-title>Quick Actions</ion-card-title>
-        </ion-card-header>
-        <ion-card-content>
-          <div class="quick-actions">
-            <ion-button 
-              (click)="blackoutAll()" 
-              [disabled]="!isConnected"
-              color="dark"
-              fill="outline">
-              <ion-icon name="moon" slot="start"></ion-icon>
-              Blackout
-            </ion-button>
-            
-            <ion-button 
-              (click)="fullOnAll()" 
-              [disabled]="!isConnected"
-              color="light"
-              fill="outline">
-              <ion-icon name="sunny" slot="start"></ion-icon>
-              Full On
-            </ion-button>
-            
-            <ion-button 
-              (click)="testOutput()" 
-              [disabled]="!isConnected || !selectedScene"
-              color="secondary"
-              fill="outline">
-              <ion-icon name="flash" slot="start"></ion-icon>
-              Test Output
-            </ion-button>
-          </div>
-        </ion-card-content>
-      </ion-card>
+      <!-- Playback Settings -->
+      <div class="playback-settings">
+        <ion-item>
+          <ion-label>FPS: {{ fps }}</ion-label>
+          <ion-range [(ngModel)]="fps" min="10" max="60" step="5" pin="true" color="primary">
+          </ion-range>
+        </ion-item>
 
-      <!-- Live Universe Monitor -->
-      <ion-card *ngIf="showUniverseMonitor">
-        <ion-card-header>
-          <ion-card-title>
-            Universe Monitor
-            <ion-button 
-              fill="clear" 
-              size="small"
-              (click)="toggleUniverseMonitor()">
-              <ion-icon name="eye-off"></ion-icon>
-            </ion-button>
-          </ion-card-title>
-        </ion-card-header>
-        <ion-card-content>
-          <div class="universe-grid">
-            <div 
-              *ngFor="let value of currentUniverse.slice(0, 64); let i = index"
-              class="channel-value"
-              [class.active]="value > 0">
-              <small>{{ i + 1 }}</small>
-              <div>{{ value }}</div>
-            </div>
-          </div>
-          <ion-button 
-            fill="clear" 
-            size="small"
-            (click)="showAllChannels = !showAllChannels">
-            {{ showAllChannels ? 'Show Less' : 'Show All 512 Channels' }}
-          </ion-button>
-        </ion-card-content>
-      </ion-card>
-    </ion-content>
+        <ion-item>
+          <ion-checkbox [(ngModel)]="loopEnabled"></ion-checkbox>
+          <ion-label class="ion-margin-start">Loop Scene</ion-label>
+        </ion-item>
+      </div>
 
-    <ion-fab vertical="bottom" horizontal="end" slot="fixed">
-      <ion-fab-button (click)="toggleUniverseMonitor()">
-        <ion-icon name="analytics"></ion-icon>
-      </ion-fab-button>
-    </ion-fab>
+      <!-- Progress Bar -->
+      <div *ngIf="selectedScene" class="progress-container">
+        <ion-label>Progress</ion-label>
+        <ion-progress-bar [value]="progressPercentage" color="primary">
+        </ion-progress-bar>
+        <div class="time-display">
+          <span>{{ currentTime | durationTicks }}</span>
+          <span>{{ getMaxSceneDuration() | durationTicks }}</span>
+        </div>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Quick Actions -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Quick Actions</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="quick-actions">
+        <ion-button (click)="blackoutAll()" [disabled]="!isConnected" color="dark" fill="outline">
+          <ion-icon name="moon" slot="start"></ion-icon>
+          Blackout
+        </ion-button>
+
+        <ion-button (click)="fullOnAll()" [disabled]="!isConnected" color="light" fill="outline">
+          <ion-icon name="sunny" slot="start"></ion-icon>
+          Full On
+        </ion-button>
+
+        <ion-button (click)="testOutput()" [disabled]="!isConnected || !selectedScene" color="secondary" fill="outline">
+          <ion-icon name="flash" slot="start"></ion-icon>
+          Test Output
+        </ion-button>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Live Universe Monitor -->
+  <ion-card *ngIf="showUniverseMonitor">
+    <ion-card-header>
+      <ion-card-title>
+        Universe Monitor
+        <ion-button fill="clear" size="small" (click)="toggleUniverseMonitor()">
+          <ion-icon name="eye-off"></ion-icon>
+        </ion-button>
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="universe-grid">
+        <div *ngFor="let value of currentUniverse.slice(0, 64); let i = index" class="channel-value"
+          [class.active]="value > 0">
+          <small>{{ i + 1 }}</small>
+          <div>{{ value }}</div>
+        </div>
+      </div>
+      <ion-button fill="clear" size="small" (click)="showAllChannels = !showAllChannels">
+        {{ showAllChannels ? 'Show Less' : 'Show All 512 Channels' }}
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+</ion-content>
+
+<ion-fab vertical="bottom" horizontal="end" slot="fixed">
+  <ion-fab-button (click)="toggleUniverseMonitor()">
+    <ion-icon name="analytics"></ion-icon>
+  </ion-fab-button>
+</ion-fab>
